@@ -31,10 +31,15 @@ export interface MoverSnapshot {
   volume?: number;
 }
 
+export type DriverCategory = "macro" | "sector" | "stock";
+
 export interface DriverSnapshot {
+  category: DriverCategory;
   title: string;
   source: string;
   url: string;
+  publishedAtEt?: string;
+  note?: string;
 }
 
 export interface MarketSignals {

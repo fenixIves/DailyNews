@@ -34,9 +34,12 @@ export const MoverSnapshotSchema = z.object({
 });
 
 export const DriverSnapshotSchema = z.object({
+  category: z.enum(["macro", "sector", "stock"]),
   title: z.string(),
   source: z.string(),
-  url: z.string().url()
+  url: z.string().url(),
+  publishedAtEt: z.string().optional(),
+  note: z.string().optional()
 });
 
 export const MarketSignalsSchema = z.object({

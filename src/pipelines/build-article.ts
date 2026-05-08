@@ -5,9 +5,21 @@ import { CN_LONGFORM_SYSTEM_PROMPT } from "../prompts/cn-longform";
 import { CN_SOCIAL_SYSTEM_PROMPT } from "../prompts/cn-social-post";
 import { LlmOrchestrator } from "../services/llm-orchestrator";
 import { validateArticleSet } from "../services/qa-validator";
+import { buildSpotlightStocks } from "../services/stock-spotlight";
 
 function buildArticleContext(report: StandardMarketReport, summary: StructuredSummary): string {
-  return JSON.stringify({ report, summary }, null, 2);
+  return JSON.stringify(
+    {
+      report,
+      summary,
+      articleHints: {
+        spotlightStocks: buildSpotlightStocks(report),
+        driverCategories: [...new Set(report.drivers.map((driver) => driver.category))]
+      }
+    },
+    null,
+    2
+  );
 }
 
 export async function buildArticleSet(params: {

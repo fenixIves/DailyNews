@@ -35,6 +35,7 @@
 - 本地 sample 行情 provider，可脱离实时市场 API 做联调
 - Polygon / Massive 第一版真实行情 adapter，使用 grouped daily summary 生成收盘骨架
 - Alpha Vantage 第一版真实行情 adapter，使用 ETF proxy 生成收盘骨架
+- 免费 RSS 新闻驱动 provider，基于 Nasdaq 官方 RSS feed 抽取同交易日的重要市场/板块新闻
 - Alpha Vantage 本地缓存，重复跑同一交易日不会重复消耗行情请求额度
 - Polygon / Massive 本地缓存，重复跑同一交易日不会重复消耗行情请求额度
 - 本地 Markdown 发布器，可直接落盘验证生成结果
@@ -46,7 +47,7 @@
   目前已能基于 grouped daily summary 生成完整收盘骨架，但指数和 VIX 仍是 ETF proxy
 - Alpha Vantage 的 production 级映射
   目前已能拉取收盘价、板块 ETF、top gainers/losers/most active，但大盘指数与宽度仍是 proxy/派生值
-- 可选新闻驱动因素抓取
+- 更丰富的新闻源与去重策略
 - 持久化存储
 - 发布器真实 API 写入
 - 运行监控与告警
@@ -109,6 +110,8 @@ POLYGON_API_KEY=...
 
 Polygon / Massive 的 grouped daily 原始快照也会默认缓存到 `output/cache/market-data/`。
 
+新闻层默认会尝试读取免费的 Nasdaq 官方 RSS feed，不需要额外付费；如果当天没有命中与市场结构高度相关、且发布时间属于同一个美东交易日的新闻，报告里的新闻区块会留空。
+
 ## 模型路由设计
 
 默认路由在 `src/app/config.ts`：
@@ -126,5 +129,5 @@ Polygon / Massive 的 grouped daily 原始快照也会默认缓存到 `output/ca
 ## 下一步建议
 
 1. 继续把 `PolygonMarketDataProvider` 接到真实 endpoint，或者把 Alpha Vantage 的 proxy 版升级成 production 版
-2. 把 `rss` / `tavily` / `openai-websearch` 新闻驱动层补成真实抓取
+2. 继续扩展新闻层，例如在免费 RSS 之外再增加 Tavily 或 OpenAI web search 作为可选增强
 3. 再接入一个真实发布目标，Notion 或飞书都可以放在第二阶段

@@ -66,6 +66,30 @@ describe("LocalMarkdownPublisher", () => {
 
     const provider = new SampleMarketDataProvider();
     const marketReport = buildStandardJson(await provider.getCloseReport("2026-05-06"));
+    marketReport.drivers.push({
+      category: "macro",
+      title: "Wall Street steadies as investors parse Fed rate outlook",
+      source: "Nasdaq",
+      url: "https://www.nasdaq.com/articles/fed-rate-outlook",
+      publishedAtEt: "2026-05-06 13:10:00 US/Eastern",
+      note: "关联：大盘 / 利率"
+    });
+    marketReport.drivers.push({
+      category: "sector",
+      title: "S&P 500 climbs as chip stocks rally on AI optimism",
+      source: "Nasdaq",
+      url: "https://www.nasdaq.com/articles/sp500-chip-stocks",
+      publishedAtEt: "2026-05-06 15:45:00 US/Eastern",
+      note: "关联：大盘 / AI/半导体 / Technology"
+    });
+    marketReport.drivers.push({
+      category: "stock",
+      title: "NVIDIA stock jumps after AI server demand outlook improves",
+      source: "Nasdaq",
+      url: "https://www.nasdaq.com/articles/nvidia-stock-ai-demand",
+      publishedAtEt: "2026-05-06 15:20:00 US/Eastern",
+      note: "关联：NVDA / AI/半导体 / Technology"
+    });
     const publisher = new LocalMarkdownPublisher(outputDir);
     const result = await publisher.publish({
       marketReport,
@@ -78,7 +102,16 @@ describe("LocalMarkdownPublisher", () => {
 
     const content = await readFile(result.url!, "utf8");
     expect(content).toContain("# 2026-05-06 美股收盘日报");
-    expect(content).toContain("## 指数概览");
+    expect(content).toContain("## 收盘快照");
+    expect(content).toContain("## 数据看板");
+    expect(content).toContain("### 个股焦点");
+    expect(content).toContain("## 重要新闻与驱动");
+    expect(content).toContain("### 宏观");
+    expect(content).toContain("### 板块");
+    expect(content).toContain("### 个股");
+    expect(content).toContain("NVDA");
+    expect(content).toContain("S&P 500 climbs as chip stocks rally on AI optimism");
+    expect(content).toContain("NVIDIA stock jumps after AI server demand outlook improves");
     expect(content).toContain("## 生成稿件");
   });
 });
