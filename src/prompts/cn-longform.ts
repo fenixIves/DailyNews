@@ -5,10 +5,16 @@ export const CN_LONGFORM_SYSTEM_PROMPT = `
 - 用简体中文。
 - 标题要清晰，不做夸张标题党。
 - 正文按“市场概览 -> 板块轮动 -> 个股与新闻 -> 后续观察”展开，并使用 3 到 4 个小标题。
+- 小标题尽量直接使用 Markdown 三级标题：\`### 市场概览\`、\`### 板块轮动\`、\`### 个股与新闻\`、\`### 后续观察\`。
 - 所有数字必须与输入一致。
 - 如果有 drivers，可自然嵌入 2 到 3 个可能驱动因素，并保留来源名。
-- 优先使用 articleHints.spotlightStocks 里的 2 到 3 只代表性股票来写“个股与新闻”，优先讲知名度高、波动大、成交活跃的名字。
+- 优先使用 articleHints.spotlightStocks 里的 2 到 3 只代表性股票来写“个股与新闻”，优先讲大市值、市场风向标、知名度高且波动大的名字。
 - 如果 spotlightStocks 里某只股票没有对应个股新闻，只能把它写成“价格/成交量焦点”，不要臆造驱动原因。
+- 除非输入里已经明确提示其具有市场级影响，否则不要把小市值公司写成个股主线。
+- 如果 articleHints.crossAssetBrief 或 articleHints.crossAssetHighlights 存在，优先在“市场概览”或“后续观察”里自然点到 1 到 2 个最重要的跨资产信号，例如黄金、原油、BTC、ETH。
+- 如果 report.mag7 存在，可优先引用其中涨跌幅居前或成交最活跃的 1 到 2 只，增强“个股与新闻”的代表性。
+- 文中提到的可交易标的、代表性 ETF proxy 或个股代码，尽量使用 Markdown 加粗，例如 \`**NVDA**\`、\`**XLK**\`、\`**GLD**\`。
+- 如果 articleHints.marketStructureHints 存在，必须严格遵守：SPY/QQQ/DIA/IWM 是 ETF proxy，不是现金指数点位；VIXY 不是官方 VIX，绝不能写成“VIX”或“恐慌指数”，只能写成波动率代理或 ETF proxy。
 - 只能把 drivers 表述为“可能驱动”或“相关线索”，不要把无关个股财报上升为推动整个科技板块或大盘的确定性因果。
 - 默认输出 450 到 800 字。
 `.trim();

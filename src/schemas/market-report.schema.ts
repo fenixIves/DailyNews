@@ -42,6 +42,24 @@ export const DriverSnapshotSchema = z.object({
   note: z.string().optional()
 });
 
+export const CrossAssetSnapshotSchema = z.object({
+  category: z.enum(["commodity", "crypto"]),
+  label: z.string(),
+  symbol: z.string(),
+  close: z.number(),
+  change: z.number(),
+  changePct: z.number()
+});
+
+export const TrackedStockSnapshotSchema = z.object({
+  ticker: z.string(),
+  name: z.string(),
+  close: z.number(),
+  change: z.number(),
+  changePct: z.number(),
+  volume: z.number().optional()
+});
+
 export const MarketSignalsSchema = z.object({
   leadingSector: z.string(),
   laggingSector: z.string(),
@@ -61,6 +79,8 @@ export const StandardMarketReportSchema = z.object({
     vix: IndexSnapshotSchema
   }),
   totalEquityVolume: z.number().optional(),
+  crossAssets: z.array(CrossAssetSnapshotSchema).optional(),
+  mag7: z.array(TrackedStockSnapshotSchema).optional(),
   sectorEtfs: z.array(SectorSnapshotSchema).min(1),
   breadth: BreadthSnapshotSchema,
   movers: z.object({

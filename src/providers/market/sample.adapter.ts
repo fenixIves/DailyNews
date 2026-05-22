@@ -18,6 +18,16 @@ const SAMPLE_SECTORS = [
   { ticker: "XLRE", name: "Real Estate", close: 39.82, changePct: -0.91 }
 ];
 
+const SAMPLE_MAG7 = [
+  { ticker: "AAPL", name: "Apple", close: 189.84, change: 2.11, changePct: 1.12, volume: 58600000 },
+  { ticker: "MSFT", name: "Microsoft", close: 421.56, change: 4.83, changePct: 1.16, volume: 21400000 },
+  { ticker: "NVDA", name: "NVIDIA", close: 905.11, change: 28.12, changePct: 3.2, volume: 63200000 },
+  { ticker: "AMZN", name: "Amazon", close: 182.74, change: 1.89, changePct: 1.05, volume: 36200000 },
+  { ticker: "GOOGL", name: "Alphabet", close: 167.42, change: 1.27, changePct: 0.76, volume: 27100000 },
+  { ticker: "META", name: "Meta Platforms", close: 489.38, change: 7.44, changePct: 1.54, volume: 19800000 },
+  { ticker: "TSLA", name: "Tesla", close: 174.37, change: 4.62, changePct: 2.72, volume: 119400000 }
+];
+
 export class SampleMarketDataProvider implements MarketDataProvider {
   readonly name = "sample";
 
@@ -76,6 +86,14 @@ export class SampleMarketDataProvider implements MarketDataProvider {
         }
       },
       totalEquityVolume: 12100000000,
+      crossAssets: [
+        { category: "commodity", label: "Gold (GLD proxy)", symbol: "GLD", close: 214.63, change: 1.42, changePct: 0.67 },
+        { category: "commodity", label: "Silver (SLV proxy)", symbol: "SLV", close: 27.84, change: 0.31, changePct: 1.13 },
+        { category: "commodity", label: "Crude Oil (USO proxy)", symbol: "USO", close: 79.12, change: -0.58, changePct: -0.73 },
+        { category: "crypto", label: "Bitcoin (IBIT proxy)", symbol: "IBIT", close: 41.22, change: 2.14, changePct: 5.47 },
+        { category: "crypto", label: "Ether (ETHA proxy)", symbol: "ETHA", close: 23.48, change: 1.02, changePct: 4.54 }
+      ],
+      mag7: SAMPLE_MAG7,
       sectorEtfs: SAMPLE_SECTORS.map((sector, index) => ({
         ...sector,
         rank: index + 1

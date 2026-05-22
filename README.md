@@ -97,9 +97,16 @@ SAMPLE_REPORT_FILE=./fixtures/sample-close-report.json pnpm run:close-report -- 
 ```bash
 MARKET_DATA_PROVIDER=alpha_vantage
 ALPHA_VANTAGE_API_KEY=...
+ALPHA_VANTAGE_PLAN=free
 ```
 
 同一交易日的 Alpha Vantage 原始快照会默认缓存到 `output/cache/market-data/`，这样你反复重跑同一天的文案生成，不会重复消耗免费额度。
+
+Alpha 免费模式下会默认关闭 `mag7`，把首次新交易日抓取控制在约 `22` 次请求；如果你后面升级到更高额度，或者愿意手动多抓 7 次，可显式打开：
+
+```bash
+ALPHA_VANTAGE_ENABLE_MAG7=true
+```
 
 如果要改成 Polygon / Massive：
 

@@ -17,6 +17,13 @@ const currentBars = [
   { T: "DIA", c: 392.8, v: 6214000 },
   { T: "IWM", c: 208.51, v: 33501000 },
   { T: "VIXY", c: 13.84, v: 4012000 },
+  { T: "AAPL", c: 189.84, v: 58600000 },
+  { T: "MSFT", c: 421.56, v: 21400000 },
+  { T: "NVDA", c: 905.11, v: 63200000 },
+  { T: "AMZN", c: 182.74, v: 36200000 },
+  { T: "GOOGL", c: 167.42, v: 27100000 },
+  { T: "META", c: 489.38, v: 19800000 },
+  { T: "TSLA", c: 174.37, v: 119400000 },
   { T: "XLC", c: 98.53, v: 5123000 },
   { T: "XLY", c: 188.27, v: 6451000 },
   { T: "XLP", c: 79.65, v: 4210000 },
@@ -30,8 +37,6 @@ const currentBars = [
   { T: "XLU", c: 71.04, v: 3198000 },
   { T: "PLTR", c: 29.45, v: 98700000 },
   { T: "ENPH", c: 98.72, v: 9120000 },
-  { T: "TSLA", c: 174.37, v: 119400000 },
-  { T: "NVDA", c: 905.11, v: 63200000 },
   { T: "AMD", c: 164.22, v: 71100000 }
 ];
 
@@ -41,6 +46,13 @@ const previousBars = [
   { T: "DIA", c: 391.84, v: 6000000 },
   { T: "IWM", c: 205.59, v: 32200000 },
   { T: "VIXY", c: 14.55, v: 3900000 },
+  { T: "AAPL", c: 187.73, v: 56000000 },
+  { T: "MSFT", c: 416.73, v: 20800000 },
+  { T: "NVDA", c: 876.99, v: 60000000 },
+  { T: "AMZN", c: 180.85, v: 35000000 },
+  { T: "GOOGL", c: 166.15, v: 26500000 },
+  { T: "META", c: 481.94, v: 19200000 },
+  { T: "TSLA", c: 169.75, v: 118000000 },
   { T: "XLC", c: 97.9, v: 5000000 },
   { T: "XLY", c: 186.17, v: 6300000 },
   { T: "XLP", c: 79.71, v: 4100000 },
@@ -54,8 +66,6 @@ const previousBars = [
   { T: "XLU", c: 71.3, v: 3100000 },
   { T: "PLTR", c: 27.17, v: 95000000 },
   { T: "ENPH", c: 105.26, v: 8800000 },
-  { T: "TSLA", c: 169.75, v: 118000000 },
-  { T: "NVDA", c: 876.99, v: 60000000 },
   { T: "AMD", c: 166.09, v: 70000000 }
 ];
 
@@ -105,6 +115,8 @@ describe("PolygonMarketDataProvider", () => {
     expect(report.tradeDate).toBe(currentDate);
     expect(report.asOfEt).toBe(`${currentDate} 16:00:00 US/Eastern`);
     expect(report.indices.sp500.symbol).toBe("SPY");
+    expect(report.mag7).toHaveLength(7);
+    expect(report.mag7?.[6]?.ticker).toBe("TSLA");
     expect(report.sectorEtfs).toHaveLength(11);
     expect(report.movers.topGainers[0]?.ticker).toBe("PLTR");
     expect(report.movers.topLosers[0]?.ticker).toBe("ENPH");

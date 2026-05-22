@@ -7,6 +7,7 @@ import type {
   IndexSnapshot,
   MoverSnapshot,
   SectorSnapshot,
+  TrackedStockSnapshot,
   StandardMarketReport
 } from "../../domain/market-report";
 import { withRetry } from "../../utils/retry";
@@ -56,7 +57,7 @@ const INDEX_PROXIES = [
   { key: "nasdaq", symbol: "QQQ", label: "Nasdaq Composite (QQQ proxy)" },
   { key: "dow", symbol: "DIA", label: "Dow Jones Industrial Average (DIA proxy)" },
   { key: "russell2000", symbol: "IWM", label: "Russell 2000 (IWM proxy)" },
-  { key: "vix", symbol: "VIXY", label: "CBOE Volatility Index (VIXY proxy)" }
+  { key: "vix", symbol: "VIXY", label: "Short-Term Volatility ETF (VIXY proxy)" }
 ] as const;
 
 const SECTOR_ETFS = [
@@ -73,7 +74,21 @@ const SECTOR_ETFS = [
   { symbol: "XLU", name: "Utilities" }
 ] as const;
 
-const REQUIRED_SYMBOLS = [...INDEX_PROXIES.map((item) => item.symbol), ...SECTOR_ETFS.map((item) => item.symbol)];
+const MAG7_STOCKS = [
+  { symbol: "AAPL", name: "Apple" },
+  { symbol: "MSFT", name: "Microsoft" },
+  { symbol: "NVDA", name: "NVIDIA" },
+  { symbol: "AMZN", name: "Amazon" },
+  { symbol: "GOOGL", name: "Alphabet" },
+  { symbol: "META", name: "Meta Platforms" },
+  { symbol: "TSLA", name: "Tesla" }
+] as const;
+
+const REQUIRED_SYMBOLS = [
+  ...INDEX_PROXIES.map((item) => item.symbol),
+  ...SECTOR_ETFS.map((item) => item.symbol),
+  ...MAG7_STOCKS.map((item) => item.symbol)
+];
 
 function parseDate(value: string): Date {
   return new Date(`${value}T00:00:00Z`);
@@ -165,6 +180,26 @@ function buildMoverSnapshot(params: {
   };
 }
 
+function buildTrackedStockSnapshot(params: {
+  current: MassiveGroupedBar;
+  previous: MassiveGroupedBar;
+  symbol: string;
+  name: string;
+}): TrackedStockSnapshot {
+  const currentClose = parseNumber(params.current.c, `${params.symbol}.c`);
+  const previousClose = parseNumber(params.previous.c, `${params.symbol}.prev.c`);
+  const change = currentClose - previousClose;
+
+  return {
+    ticker: params.symbol,
+    name: params.name,
+    close: currentClose,
+    change,
+    changePct: previousClose === 0 ? 0 : (change / previousClose) * 100,
+    volume: params.current.v
+  };
+}
+
 export class PolygonMarketDataProvider implements MarketDataProvider {
   readonly name = "polygon";
 
@@ -239,6 +274,14 @@ export class PolygonMarketDataProvider implements MarketDataProvider {
         rank: index + 1
       })
     );
+    const mag7 = MAG7_STOCKS.map((stock) =>
+      buildTrackedStockSnapshot({
+        current: this.getBarOrThrow(currentMap, stock.symbol, dateEt),
+        previous: this.getBarOrThrow(previousMap, stock.symbol, previous.tradeDate),
+        symbol: stock.symbol,
+        name: stock.name
+      })
+    );
 
     const breadth = this.buildBreadthSnapshot(currentBars, previousMap);
     const movers = this.buildMovers(currentBars, previousMap);
@@ -249,6 +292,7 @@ export class PolygonMarketDataProvider implements MarketDataProvider {
       asOfEt: `${dateEt} 16:00:00 US/Eastern`,
       indices,
       totalEquityVolume,
+      mag7,
       sectorEtfs,
       breadth,
       movers,
@@ -265,6 +309,7 @@ export class PolygonMarketDataProvider implements MarketDataProvider {
         brand: "Massive (Polygon.io rebrand)",
         requestedTradeDate: dateEt,
         previousTradeDate: previous.tradeDate,
+        mag7Stocks: MAG7_STOCKS,
         marketSessionEt: {
           open: "09:30:00",
           close: "16:00:00"

@@ -38,7 +38,15 @@ function selectMarketProvider(): MarketDataProvider {
       if (config.apiKeys.alphaVantage) {
         return new FallbackMarketDataProvider(
           new PolygonMarketDataProvider(config.apiKeys.polygon, config.marketData.cacheDir),
-          new AlphaVantageMarketDataProvider(config.apiKeys.alphaVantage, config.marketData.cacheDir),
+          new AlphaVantageMarketDataProvider(
+            config.apiKeys.alphaVantage,
+            config.marketData.cacheDir,
+            fetch,
+            200,
+            {
+              enableMag7: config.marketData.alphaVantage.enableMag7
+            }
+          ),
           isPolygonSameDayPlanRestriction
         );
       }
@@ -51,7 +59,12 @@ function selectMarketProvider(): MarketDataProvider {
 
       return new AlphaVantageMarketDataProvider(
         config.apiKeys.alphaVantage,
-        config.marketData.cacheDir
+        config.marketData.cacheDir,
+        fetch,
+        200,
+        {
+          enableMag7: config.marketData.alphaVantage.enableMag7
+        }
       );
   }
 }

@@ -41,12 +41,24 @@ const articles: GeneratedArticleSet = {
     {
       variant: "social",
       title: "2026-05-06 美股收盘简报",
-      body: "纳指领涨、VIX 回落，市场风险偏好回暖。"
+      body: "IXIC 领涨，XLK 继续扩散，GLD 偏强而 IBIT 保持弹性，市场风险偏好回暖。"
     },
     {
       variant: "longform",
       title: "2026-05-06 美股收盘日报",
-      body: "科技和可选消费板块带动主要指数收高，成长风格重新占优。"
+      body: [
+        "### 市场概览",
+        "IXIC 与 SPX 同步走强，VIX 回落，风险资产表现偏强。",
+        "",
+        "### 板块轮动",
+        "XLK 与 XLY 继续领涨，成长风格重新占优。",
+        "",
+        "### 个股与新闻",
+        "NVDA 放量走高，成为当天最值得跟踪的焦点个股。",
+        "",
+        "### 后续观察",
+        "关注 GLD 与 IBIT 的强势能否延续。"
+      ].join("\n")
     }
   ]
 };
@@ -104,14 +116,33 @@ describe("LocalMarkdownPublisher", () => {
     expect(content).toContain("# 2026-05-06 美股收盘日报");
     expect(content).toContain("## 收盘快照");
     expect(content).toContain("## 数据看板");
+    expect(content).toContain("### 跨资产观察");
+    expect(content).toContain("### 美股七姐妹");
+    expect(content).toContain("Gold (GLD proxy)");
+    expect(content).toContain("跨资产解读：跨资产方面");
+    expect(content).toContain("Apple");
+    expect(content).toContain("**AAPL**");
+    expect(content).toContain("**TSLA**");
     expect(content).toContain("### 个股焦点");
+    expect(content).toContain("以下个股动向默认仅展示大市值或市场风向标股票");
     expect(content).toContain("## 重要新闻与驱动");
     expect(content).toContain("### 宏观");
     expect(content).toContain("### 板块");
     expect(content).toContain("### 个股");
     expect(content).toContain("NVDA");
-    expect(content).toContain("S&P 500 climbs as chip stocks rally on AI optimism");
+    expect(content).toContain("**S&P 500** climbs as chip stocks rally on AI optimism");
     expect(content).toContain("NVIDIA stock jumps after AI server demand outlook improves");
     expect(content).toContain("## 生成稿件");
+    expect(content).toContain("### 收盘简报");
+    expect(content).toContain("#### 大盘数据锚点");
+    expect(content).toContain("### 收盘日报");
+    expect(content).toContain("> 数据锚点：大盘");
+    expect(content).toContain("> 数据锚点：板块");
+    expect(content).toContain("**IXIC**");
+    expect(content).toContain("**XLK**");
+    expect(content).toContain("**GLD**");
+    expect(content).toContain("**IBIT**");
+    expect(content).toContain("**NVDA**");
+    expect(content).not.toContain("**PLTR** | Palantir");
   });
 });

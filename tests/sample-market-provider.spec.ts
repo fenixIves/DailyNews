@@ -10,6 +10,8 @@ describe("SampleMarketDataProvider", () => {
     const report = buildStandardJson(await provider.getCloseReport("2026-05-06"));
 
     expect(report.tradeDate).toBe("2026-05-06");
+    expect(report.crossAssets).toHaveLength(5);
+    expect(report.mag7).toHaveLength(7);
     expect(report.sectorEtfs).toHaveLength(11);
 
     assertPublishingReadiness(report);

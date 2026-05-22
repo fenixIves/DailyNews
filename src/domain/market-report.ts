@@ -42,6 +42,26 @@ export interface DriverSnapshot {
   note?: string;
 }
 
+export type CrossAssetCategory = "commodity" | "crypto";
+
+export interface CrossAssetSnapshot {
+  category: CrossAssetCategory;
+  label: string;
+  symbol: string;
+  close: number;
+  change: number;
+  changePct: number;
+}
+
+export interface TrackedStockSnapshot {
+  ticker: string;
+  name: string;
+  close: number;
+  change: number;
+  changePct: number;
+  volume?: number;
+}
+
 export interface MarketSignals {
   leadingSector: string;
   laggingSector: string;
@@ -61,6 +81,8 @@ export interface StandardMarketReport {
     vix: IndexSnapshot;
   };
   totalEquityVolume?: number;
+  crossAssets?: CrossAssetSnapshot[];
+  mag7?: TrackedStockSnapshot[];
   sectorEtfs: SectorSnapshot[];
   breadth: BreadthSnapshot;
   movers: {

@@ -5,7 +5,7 @@ import { SampleMarketDataProvider } from "../src/providers/market/sample.adapter
 import { buildSpotlightStocks } from "../src/services/stock-spotlight";
 
 describe("buildSpotlightStocks", () => {
-  it("prioritizes prominent volatile and active names", async () => {
+  it("focuses on large-cap and market-bellwether names", async () => {
     const report = buildStandardJson(await new SampleMarketDataProvider().getCloseReport("2026-05-06"));
 
     report.drivers.push({
@@ -20,9 +20,11 @@ describe("buildSpotlightStocks", () => {
     const spotlight = buildSpotlightStocks(report, 3);
 
     expect(spotlight).toHaveLength(3);
-    expect(spotlight[0]?.ticker).toBe("PLTR");
-    expect(spotlight.map((item) => item.ticker)).toContain("SMCI");
+    expect(spotlight[0]?.ticker).toBe("NVDA");
     expect(spotlight.map((item) => item.ticker)).toContain("NVDA");
+    expect(spotlight.map((item) => item.ticker)).toContain("AMD");
+    expect(spotlight.map((item) => item.ticker)).not.toContain("PLTR");
+    expect(spotlight.map((item) => item.ticker)).not.toContain("SMCI");
     expect(spotlight.find((item) => item.ticker === "NVDA")?.newsTitles[0]).toContain("NVIDIA");
   });
 });

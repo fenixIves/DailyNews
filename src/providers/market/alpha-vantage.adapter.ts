@@ -4,9 +4,11 @@ import { dirname, resolve } from "node:path";
 import type { MarketDataProvider } from "../../domain/provider";
 import type {
   BreadthSnapshot,
+  CrossAssetSnapshot,
   IndexSnapshot,
   MoverSnapshot,
   SectorSnapshot,
+  TrackedStockSnapshot,
   StandardMarketReport
 } from "../../domain/market-report";
 import { withRetry } from "../../utils/retry";
@@ -62,6 +64,10 @@ interface AlphaVantageLastUpdatedParts {
   timeEt: string;
 }
 
+interface AlphaVantageProviderOptions {
+  enableMag7?: boolean;
+}
+
 interface CachedAlphaVantageDailySnapshot extends AlphaVantageDailySnapshot {
   cachedAt: string;
 }
@@ -75,7 +81,7 @@ const INDEX_PROXIES = [
   { key: "nasdaq", symbol: "QQQ", label: "Nasdaq Composite (QQQ proxy)" },
   { key: "dow", symbol: "DIA", label: "Dow Jones Industrial Average (DIA proxy)" },
   { key: "russell2000", symbol: "IWM", label: "Russell 2000 (IWM proxy)" },
-  { key: "vix", symbol: "VIXY", label: "CBOE Volatility Index (VIXY proxy)" }
+  { key: "vix", symbol: "VIXY", label: "Short-Term Volatility ETF (VIXY proxy)" }
 ] as const;
 
 const SECTOR_ETFS = [
@@ -90,6 +96,24 @@ const SECTOR_ETFS = [
   { symbol: "XLRE", name: "Real Estate" },
   { symbol: "XLK", name: "Technology" },
   { symbol: "XLU", name: "Utilities" }
+] as const;
+
+const CROSS_ASSET_PROXIES = [
+  { category: "commodity", symbol: "GLD", label: "Gold (GLD proxy)" },
+  { category: "commodity", symbol: "SLV", label: "Silver (SLV proxy)" },
+  { category: "commodity", symbol: "USO", label: "Crude Oil (USO proxy)" },
+  { category: "crypto", symbol: "IBIT", label: "Bitcoin (IBIT proxy)" },
+  { category: "crypto", symbol: "ETHA", label: "Ether (ETHA proxy)" }
+] as const;
+
+const MAG7_STOCKS = [
+  { symbol: "AAPL", name: "Apple" },
+  { symbol: "MSFT", name: "Microsoft" },
+  { symbol: "NVDA", name: "NVIDIA" },
+  { symbol: "AMZN", name: "Amazon" },
+  { symbol: "GOOGL", name: "Alphabet" },
+  { symbol: "META", name: "Meta Platforms" },
+  { symbol: "TSLA", name: "Tesla" }
 ] as const;
 
 function parseNumber(value: string | undefined, field: string): number {
@@ -144,6 +168,41 @@ function toMoverSnapshot(row: AlphaVantageMoverRow): MoverSnapshot {
   };
 }
 
+function toCrossAssetSnapshot(params: {
+  category: CrossAssetSnapshot["category"];
+  symbol: string;
+  label: string;
+  snapshot: AlphaVantageDailySnapshot;
+}): CrossAssetSnapshot {
+  const change = params.snapshot.close - params.snapshot.previousClose;
+
+  return {
+    category: params.category,
+    label: params.label,
+    symbol: params.symbol,
+    close: params.snapshot.close,
+    change,
+    changePct: params.snapshot.previousClose === 0 ? 0 : (change / params.snapshot.previousClose) * 100
+  };
+}
+
+function toTrackedStockSnapshot(params: {
+  symbol: string;
+  name: string;
+  snapshot: AlphaVantageDailySnapshot;
+}): TrackedStockSnapshot {
+  const change = params.snapshot.close - params.snapshot.previousClose;
+
+  return {
+    ticker: params.symbol,
+    name: params.name,
+    close: params.snapshot.close,
+    change,
+    changePct: params.snapshot.previousClose === 0 ? 0 : (change / params.snapshot.previousClose) * 100,
+    volume: params.snapshot.volume
+  };
+}
+
 function extractTradeDate(value?: string): string | undefined {
   const match = value?.match(/^(\d{4}-\d{2}-\d{2})\b/);
   return match?.[1];
@@ -169,11 +228,18 @@ export class AlphaVantageMarketDataProvider implements MarketDataProvider {
     private readonly apiKey: string,
     private readonly cacheDir?: string,
     private readonly fetchImpl: typeof fetch = fetch,
-    private readonly requestDelayMs = 200
+    private readonly requestDelayMs = 200,
+    private readonly options: AlphaVantageProviderOptions = {}
   ) {}
 
   async getCloseReport(dateEt: string): Promise<StandardMarketReport> {
-    const symbols = [...INDEX_PROXIES.map((item) => item.symbol), ...SECTOR_ETFS.map((item) => item.symbol)];
+    const mag7Stocks = this.options.enableMag7 ? MAG7_STOCKS : [];
+    const symbols = [
+      ...INDEX_PROXIES.map((item) => item.symbol),
+      ...SECTOR_ETFS.map((item) => item.symbol),
+      ...CROSS_ASSET_PROXIES.map((item) => item.symbol),
+      ...mag7Stocks.map((item) => item.symbol)
+    ];
     const seriesBySymbol = await this.fetchDailySnapshots(symbols, dateEt);
     const movers = await this.fetchMovers(dateEt);
 
@@ -213,6 +279,24 @@ export class AlphaVantageMarketDataProvider implements MarketDataProvider {
         rank: index + 1
       })
     );
+    const crossAssets = CROSS_ASSET_PROXIES.map((asset) =>
+      toCrossAssetSnapshot({
+        category: asset.category,
+        symbol: asset.symbol,
+        label: asset.label,
+        snapshot: this.getSnapshotOrThrow(seriesBySymbol, asset.symbol)
+      })
+    );
+    const mag7 =
+      mag7Stocks.length > 0
+        ? mag7Stocks.map((stock) =>
+            toTrackedStockSnapshot({
+              symbol: stock.symbol,
+              name: stock.name,
+              snapshot: this.getSnapshotOrThrow(seriesBySymbol, stock.symbol)
+            })
+          )
+        : undefined;
 
     const tradeDate = this.getSnapshotOrThrow(seriesBySymbol, INDEX_PROXIES[0].symbol).tradeDate;
     const breadth = this.buildBreadthSnapshot(sectorEtfs, movers.mostActive);
@@ -226,6 +310,8 @@ export class AlphaVantageMarketDataProvider implements MarketDataProvider {
       asOfEt: movers.lastUpdated ?? `${tradeDate} 16:00:00 US/Eastern`,
       indices,
       totalEquityVolume,
+      crossAssets,
+      mag7,
       sectorEtfs,
       breadth,
       movers: {
@@ -244,6 +330,11 @@ export class AlphaVantageMarketDataProvider implements MarketDataProvider {
       raw: {
         provider: this.name,
         indexProxies: INDEX_PROXIES,
+        crossAssetProxies: CROSS_ASSET_PROXIES,
+        mag7Enabled: mag7Stocks.length > 0,
+        mag7StocksTracked: mag7Stocks,
+        estimatedRequestCountPerFreshTradeDate:
+          INDEX_PROXIES.length + SECTOR_ETFS.length + CROSS_ASSET_PROXIES.length + mag7Stocks.length + 1,
         breadthMethod: "derived from sector ETF direction and most active volume",
         requestedTradeDate: dateEt,
         marketSessionEt: {

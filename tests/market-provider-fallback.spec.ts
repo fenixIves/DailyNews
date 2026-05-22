@@ -15,9 +15,18 @@ const sampleReport: StandardMarketReport = {
     nasdaq: { label: "Nasdaq", symbol: "QQQ", close: 442.18, change: 5.77, changePct: 1.32 },
     dow: { label: "Dow", symbol: "DIA", close: 392.8, change: 0.96, changePct: 0.25 },
     russell2000: { label: "Russell 2000", symbol: "IWM", close: 208.51, change: 2.92, changePct: 1.42 },
-    vix: { label: "VIX", symbol: "VIXY", close: 13.84, change: -0.71, changePct: -4.88 }
+    vix: { label: "Short-Term Volatility ETF (VIXY proxy)", symbol: "VIXY", close: 13.84, change: -0.71, changePct: -4.88 }
   },
   totalEquityVolume: 1000,
+  mag7: [
+    { ticker: "AAPL", name: "Apple", close: 189.84, change: 2.11, changePct: 1.12, volume: 58600000 },
+    { ticker: "MSFT", name: "Microsoft", close: 421.56, change: 4.83, changePct: 1.16, volume: 21400000 },
+    { ticker: "NVDA", name: "NVIDIA", close: 905.11, change: 28.12, changePct: 3.2, volume: 63200000 },
+    { ticker: "AMZN", name: "Amazon", close: 182.74, change: 1.89, changePct: 1.05, volume: 36200000 },
+    { ticker: "GOOGL", name: "Alphabet", close: 167.42, change: 1.27, changePct: 0.76, volume: 27100000 },
+    { ticker: "META", name: "Meta Platforms", close: 489.38, change: 7.44, changePct: 1.54, volume: 19800000 },
+    { ticker: "TSLA", name: "Tesla", close: 174.37, change: 4.62, changePct: 2.72, volume: 119400000 }
+  ],
   sectorEtfs: [
     { ticker: "XLC", name: "Communication Services", close: 98.53, changePct: 0.64, rank: 1 },
     { ticker: "XLY", name: "Consumer Discretionary", close: 188.27, changePct: 1.13, rank: 2 },

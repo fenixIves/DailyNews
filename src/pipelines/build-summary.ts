@@ -3,7 +3,9 @@ import type { StandardMarketReport } from "../domain/market-report";
 import type { ModelRoute } from "../domain/provider";
 import { STRUCTURED_SUMMARY_SYSTEM_PROMPT } from "../prompts/structured-summary";
 import { StructuredSummarySchema } from "../schemas/summary.schema";
+import { buildCrossAssetBrief, buildCrossAssetHighlights } from "../services/cross-asset-brief";
 import { LlmOrchestrator } from "../services/llm-orchestrator";
+import { buildMarketStructureHints } from "../services/market-structure-hints";
 import { validateSummary } from "../services/qa-validator";
 
 const STRUCTURED_SUMMARY_JSON_SCHEMA = {
@@ -38,7 +40,14 @@ export async function buildSummary(params: {
 }): Promise<StructuredSummary> {
   const result = await params.orchestrator.structured<StructuredSummary>("build-summary", params.route, {
     systemPrompt: STRUCTURED_SUMMARY_SYSTEM_PROMPT,
-    userInput: params.report,
+    userInput: {
+      report: params.report,
+      summaryHints: {
+        crossAssetBrief: buildCrossAssetBrief(params.report),
+        crossAssetHighlights: buildCrossAssetHighlights(params.report),
+        marketStructureHints: buildMarketStructureHints(params.report)
+      }
+    },
     schema: STRUCTURED_SUMMARY_JSON_SCHEMA,
     temperature: 0.2
   });

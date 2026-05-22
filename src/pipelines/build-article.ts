@@ -3,7 +3,9 @@ import type { StandardMarketReport } from "../domain/market-report";
 import type { ModelRoute } from "../domain/provider";
 import { CN_LONGFORM_SYSTEM_PROMPT } from "../prompts/cn-longform";
 import { CN_SOCIAL_SYSTEM_PROMPT } from "../prompts/cn-social-post";
+import { buildCrossAssetBrief, buildCrossAssetHighlights } from "../services/cross-asset-brief";
 import { LlmOrchestrator } from "../services/llm-orchestrator";
+import { buildMarketStructureHints } from "../services/market-structure-hints";
 import { validateArticleSet } from "../services/qa-validator";
 import { buildSpotlightStocks } from "../services/stock-spotlight";
 
@@ -14,7 +16,10 @@ function buildArticleContext(report: StandardMarketReport, summary: StructuredSu
       summary,
       articleHints: {
         spotlightStocks: buildSpotlightStocks(report),
-        driverCategories: [...new Set(report.drivers.map((driver) => driver.category))]
+        driverCategories: [...new Set(report.drivers.map((driver) => driver.category))],
+        crossAssetBrief: buildCrossAssetBrief(report),
+        crossAssetHighlights: buildCrossAssetHighlights(report),
+        marketStructureHints: buildMarketStructureHints(report)
       }
     },
     null,

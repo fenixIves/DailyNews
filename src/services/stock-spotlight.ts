@@ -1,4 +1,5 @@
 import type { DriverSnapshot, MoverSnapshot, StandardMarketReport } from "../domain/market-report";
+import { isFocusTicker } from "./market-focus-universe";
 
 export interface SpotlightStock {
   ticker: string;
@@ -10,22 +11,6 @@ export interface SpotlightStock {
   newsTitles: string[];
   score: number;
 }
-
-const PROMINENT_TICKERS = new Set([
-  "AAPL",
-  "AMZN",
-  "AMD",
-  "AVGO",
-  "COIN",
-  "GOOGL",
-  "META",
-  "MSFT",
-  "NFLX",
-  "NVDA",
-  "PLTR",
-  "SMCI",
-  "TSLA"
-]);
 
 function matchesDriver(driver: DriverSnapshot, mover: MoverSnapshot): boolean {
   const haystack = `${driver.title} ${driver.note ?? ""}`.toLowerCase();
@@ -108,12 +93,21 @@ export function buildSpotlightStocks(
   };
 
   for (const mover of report.movers.topGainers) {
+    if (!isFocusTicker(mover.ticker)) {
+      continue;
+    }
     register(mover, "涨幅榜");
   }
   for (const mover of report.movers.topLosers) {
+    if (!isFocusTicker(mover.ticker)) {
+      continue;
+    }
     register(mover, "跌幅榜");
   }
   for (const mover of report.movers.mostActive) {
+    if (!isFocusTicker(mover.ticker)) {
+      continue;
+    }
     register(mover, "成交活跃");
   }
 
@@ -121,7 +115,7 @@ export function buildSpotlightStocks(
     .map(({ mover, roles, newsTitles }) => {
       const resolvedRoles = [...roles];
       const resolvedNewsTitles = [...newsTitles];
-      const prominentBonus = PROMINENT_TICKERS.has(mover.ticker.toUpperCase()) ? 3 : 0;
+      const prominentBonus = isFocusTicker(mover.ticker) ? 3 : 0;
       const newsBonus = resolvedNewsTitles.length > 0 ? 2 : 0;
       const score =
         Math.abs(mover.changePct) +

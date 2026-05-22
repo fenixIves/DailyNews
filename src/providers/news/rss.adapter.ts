@@ -4,6 +4,7 @@ import type {
   StandardMarketReport
 } from "../../domain/market-report";
 import type { NewsProvider } from "../../domain/provider";
+import { collectFocusStocks } from "../../services/market-focus-universe";
 
 interface RssFeedConfig {
   category: string;
@@ -208,33 +209,6 @@ function rankLabels(labels: Iterable<string>): string[] {
   return [...new Set(labels)].slice(0, 3);
 }
 
-function collectTrackedStocks(report: StandardMarketReport): Array<{ label: string; terms: string[] }> {
-  const tracked = new Map<string, { label: string; terms: string[] }>();
-
-  for (const mover of [
-    ...report.movers.topGainers,
-    ...report.movers.topLosers,
-    ...report.movers.mostActive
-  ]) {
-    const key = mover.ticker.toUpperCase();
-
-    if (!tracked.has(key)) {
-      const terms = [mover.ticker.toLowerCase()];
-
-      if (mover.name) {
-        terms.push(mover.name.toLowerCase());
-      }
-
-      tracked.set(key, {
-        label: mover.ticker.toUpperCase(),
-        terms
-      });
-    }
-  }
-
-  return [...tracked.values()];
-}
-
 function determineCategory(scores: Record<DriverCategory, number>): DriverCategory | undefined {
   if (
     scores.stock >= 4 &&
@@ -321,7 +295,7 @@ function scoreItem(item: ParsedRssItem, report: StandardMarketReport): ScoredRss
     scores.stock += 2;
   }
 
-  for (const stock of collectTrackedStocks(report)) {
+  for (const stock of collectFocusStocks(report)) {
     if (stock.terms.some((term) => containsTerm(haystack, term))) {
       scores.stock += 3;
       labels.push(stock.label);

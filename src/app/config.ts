@@ -11,6 +11,8 @@ const EnvSchema = z.object({
   MARKET_CLOSE_GRACE_MINUTES: z.string().default("20"),
   MARKET_DATA_PROVIDER: z.enum(["sample", "polygon", "alpha_vantage"]).default("sample"),
   MARKET_DATA_CACHE_DIR: z.string().optional(),
+  ALPHA_VANTAGE_PLAN: z.enum(["free", "premium"]).default("free"),
+  ALPHA_VANTAGE_ENABLE_MAG7: z.string().optional(),
   SAMPLE_REPORT_FILE: z.string().optional(),
   SUMMARY_MODEL: z.string().default("openai:gpt-5.4-mini"),
   ARTICLE_MODEL: z.string().default("openai:gpt-5.5"),
@@ -40,6 +42,24 @@ const parseList = (value: string) =>
     .map((item) => item.trim())
     .filter(Boolean);
 
+function parseOptionalBoolean(value?: string): boolean | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  const normalized = value.trim().toLowerCase();
+
+  if (["1", "true", "yes", "on"].includes(normalized)) {
+    return true;
+  }
+
+  if (["0", "false", "no", "off"].includes(normalized)) {
+    return false;
+  }
+
+  throw new Error(`Invalid boolean env value: ${value}`);
+}
+
 export interface AppConfig {
   port: number;
   env: "development" | "test" | "production";
@@ -49,6 +69,10 @@ export interface AppConfig {
     provider: "sample" | "polygon" | "alpha_vantage";
     cacheDir?: string;
     sampleReportFile?: string;
+    alphaVantage: {
+      plan: "free" | "premium";
+      enableMag7: boolean;
+    };
   };
   modelRoutes: {
     summary: ModelRoute;
@@ -76,6 +100,8 @@ export interface AppConfig {
 
 export function loadConfig(): AppConfig {
   const env = EnvSchema.parse(process.env);
+  const alphaVantageEnableMag7Override = parseOptionalBoolean(env.ALPHA_VANTAGE_ENABLE_MAG7);
+  const alphaVantagePlan = env.ALPHA_VANTAGE_PLAN;
 
   return {
     port: Number(env.APP_PORT),
@@ -88,7 +114,12 @@ export function loadConfig(): AppConfig {
         env.MARKET_DATA_CACHE_DIR === undefined
           ? "output/cache/market-data"
           : env.MARKET_DATA_CACHE_DIR.trim() || undefined,
-      sampleReportFile: env.SAMPLE_REPORT_FILE
+      sampleReportFile: env.SAMPLE_REPORT_FILE,
+      alphaVantage: {
+        plan: alphaVantagePlan,
+        enableMag7:
+          alphaVantageEnableMag7Override ?? alphaVantagePlan === "premium"
+      }
     },
     modelRoutes: {
       summary: {
